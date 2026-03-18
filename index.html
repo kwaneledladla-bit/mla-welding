@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#ff6b00"/>
+<title>M.L.A Welding – Job Cards</title>
+<link rel="manifest" href="manifest.json"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo-area">
+    <div class="logo-icon">🔥</div>
+    <div class="logo-text">
+      <h1>M.L.A Welding</h1>
+      <span>(Pty) Ltd — Job Card System</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="sync-indicator" id="syncBadge">🌐 Live Sync</span>
+    <button class="btn btn-ghost" onclick="exportCSV()">⬇ Export</button>
+    <button class="btn btn-primary" onclick="openNewJob()">＋ New Job Card</button>
+  </div>
+</header>
+
+<!-- TABS -->
+<nav class="tabs">
+  <div class="tab active" data-tab="all" onclick="switchTab('all')">All Jobs</div>
+  <div class="tab" data-tab="pending" onclick="switchTab('pending')">Pending</div>
+  <div class="tab" data-tab="progress" onclick="switchTab('progress')">In Progress</div>
+  <div class="tab" data-tab="done" onclick="switchTab('done')">Completed</div>
+</nav>
+
+<div class="container">
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card" style="border-top-color:#ff6b00">
+      <div class="stat-label">Total Jobs</div>
+      <div class="stat-value" id="sTotal">0</div>
+      <div class="stat-sub">All job cards</div>
+    </div>
+    <div class="stat-card" style="border-top-color:#ffbe00">
+      <div class="stat-label">In Progress</div>
+      <div class="stat-value" id="sProgress">0</div>
+      <div class="stat-sub">Active jobs</div>
+    </div>
+    <div class="stat-card" style="border-top-color:#00d97e">
+      <div class="stat-label">Completed</div>
+      <div class="stat-value" id="sDone">0</div>
+      <div class="stat-sub">Finished jobs</div>
+    </div>
+    <div class="stat-card" style="border-top-color:#8a9ab5">
+      <div class="stat-label">Revenue</div>
+      <div class="stat-value" id="sRevenue">R0</div>
+      <div class="stat-sub">Total invoiced</div>
+    </div>
+  </div>
+
+  <!-- TABLE PANEL -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title" id="panelTitle">All Job Cards</div>
+      <div style="display:flex;gap:0.5rem;align-items:center;">
+        <input type="text" id="searchInput" placeholder="Search jobs…" class="search-input" oninput="renderTable()"/>
+      </div>
+    </div>
+    <div id="loadingState" class="empty-state">
+      <div class="empty-icon">⟳</div>
+      <h3>Connecting to Cloud…</h3>
+      <p>Please wait</p>
+    </div>
+    <div class="table-wrap" id="tableWrap" style="display:none">
+      <table>
+        <thead>
+          <tr>
+            <th>Job #</th><th>Date</th><th>Customer</th>
+            <th>Description</th><th>Category</th><th>Status</th>
+            <th>Total (R)</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="jobTableBody"></tbody>
+      </table>
+      <div id="emptyState" class="empty-state" style="display:none">
+        <div class="empty-icon">🔧</div>
+        <h3>No Job Cards Yet</h3>
+        <p>Click "New Job Card" to get started</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== NEW / EDIT JOB MODAL ===== -->
+<div class="modal-overlay" id="jobModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">New Job Card</div>
+      <button class="close-btn" onclick="closeModal('jobModal')">×</button>
+    </div>
+
+    <div class="section-label">Job Information <span class="divider-line"></span></div>
+    <div class="form-grid cols-3">
+      <div class="form-group"><label>Job Card #</label><input id="f_jobId" readonly/></div>
+      <div class="form-group"><label>Date Received</label><input type="date" id="f_date"/></div>
+      <div class="form-group"><label>Due Date</label><input type="date" id="f_due"/></div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="f_status">
+          <option value="new">New</option>
+          <option value="progress">In Progress</option>
+          <option value="hold">On Hold</option>
+          <option value="done">Completed</option>
+          <option value="invoiced">Invoiced</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="f_category">
+          <option>General Welding</option><option>Structural Steel</option>
+          <option>Gate / Fence</option><option>Pipe Welding</option>
+          <option>Trailer / Body</option><option>Repairs</option>
+          <option>Custom Fabrication</option><option>Cutting</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Priority</label>
+        <select id="f_priority">
+          <option>Normal</option><option>Urgent</option><option>Low</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-label">Customer Details <span class="divider-line"></span></div>
+    <div class="form-grid cols-3">
+      <div class="form-group"><label>Customer Name</label><input id="f_custName" placeholder="Full name or company"/></div>
+      <div class="form-group"><label>Phone Number</label><input type="tel" id="f_custPhone" placeholder="0XX XXX XXXX"/></div>
+      <div class="form-group"><label>Email Address</label><input type="email" id="f_custEmail" placeholder="email@example.com"/></div>
+      <div class="form-group span-3"><label>Address</label><input id="f_custAddress" placeholder="Street, City"/></div>
+    </div>
+
+    <div class="section-label">Work Description <span class="divider-line"></span></div>
+    <div class="form-grid cols-1">
+      <div class="form-group"><label>Description</label><textarea id="f_desc" rows="3" placeholder="Describe the welding work required…"></textarea></div>
+      <div class="form-group"><label>Notes / Special Instructions</label><textarea id="f_notes" rows="2" placeholder="Any special requirements…"></textarea></div>
+    </div>
+
+    <div class="section-label">Labour <span class="divider-line"></span></div>
+    <div class="form-grid cols-3">
+      <div class="form-group"><label>Technician / Welder</label><input id="f_tech" placeholder="Welder name"/></div>
+      <div class="form-group"><label>Labour Hours</label><input type="number" id="f_hours" placeholder="0" min="0" step="0.5" oninput="calcTotal()"/></div>
+      <div class="form-group"><label>Rate per Hour (R)</label><input type="number" id="f_rate" placeholder="0.00" min="0" step="0.01" oninput="calcTotal()"/></div>
+    </div>
+
+    <div class="section-label">Materials Used <span class="divider-line"></span></div>
+    <div class="materials-section">
+      <div class="mat-header">
+        <span>Description</span><span>Qty</span><span>Unit</span><span>Price (R)</span><span></span>
+      </div>
+      <div id="matRows"></div>
+      <button class="btn btn-ghost btn-sm" onclick="addMaterial()" style="margin-top:0.5rem">＋ Add Material</button>
+    </div>
+
+    <div class="totals-box">
+      <div class="total-row"><span>Labour Cost</span><span id="t_labour">R 0.00</span></div>
+      <div class="total-row"><span>Materials Cost</span><span id="t_materials">R 0.00</span></div>
+      <div class="total-row"><span>Subtotal</span><span id="t_sub">R 0.00</span></div>
+      <div class="total-row"><span>VAT (15%)</span><span id="t_vat">R 0.00</span></div>
+      <div class="total-row grand"><span>TOTAL</span><span id="t_total">R 0.00</span></div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('jobModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveJob()">💾 Save Job Card</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== VIEW MODAL ===== -->
+<div class="modal-overlay" id="viewModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Job Card Details</div>
+      <button class="close-btn" onclick="closeModal('viewModal')">×</button>
+    </div>
+    <div id="viewContent"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('viewModal')">Close</button>
+      <button class="btn btn-ghost" onclick="editCurrentJob()">✏️ Edit</button>
+      <button class="btn btn-primary" onclick="printCurrentJob()">🖨 Print / PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PRINT MODAL ===== -->
+<div class="modal-overlay" id="printModal">
+  <div class="modal" style="max-width:750px">
+    <div class="modal-head">
+      <div class="modal-title">Print Preview</div>
+      <div style="display:flex;gap:0.5rem;align-items:center">
+        <button class="btn btn-primary btn-sm" onclick="doPrint()">🖨 Print / Save PDF</button>
+        <button class="close-btn" onclick="closeModal('printModal')">×</button>
+      </div>
+    </div>
+    <div style="padding:1.5rem" id="printContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Firebase SDK -->
+<script type="module" src="app.js"></script>
+</body>
+</html>

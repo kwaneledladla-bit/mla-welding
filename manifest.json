@@ -1,0 +1,22 @@
+{
+  "name": "M.L.A Welding Job Cards",
+  "short_name": "MLA Welding",
+  "description": "Job Card Management System for M.L.A Welding (Pty) Ltd",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#13161f",
+  "theme_color": "#ff6b00",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://via.placeholder.com/192x192/ff6b00/ffffff?text=MLA",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://via.placeholder.com/512x512/ff6b00/ffffff?text=MLA",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
